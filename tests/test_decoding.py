@@ -840,6 +840,18 @@ class NestingDepthTestCase(unittest.TestCase):
             consumed, _ = decoder(value)
             self.assertEqual(consumed, len(value))
 
+    def test_documented_limit_is_32_levels(self):
+        for kind, decoder in (
+            (b'F', decode.field_table),
+            (b'A', decode.field_array),
+        ):
+            with self.subTest(kind=kind):
+                value = self._nested(32, kind)
+                consumed, _ = decoder(value)
+                self.assertEqual(consumed, len(value))
+                with self.assertRaises(ValueError):
+                    decoder(self._nested(33, kind))
+
     def test_over_max_depth_raises(self):
         for kind, decoder in (
             (b'F', decode.field_table),
